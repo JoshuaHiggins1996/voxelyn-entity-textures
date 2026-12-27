@@ -81,6 +81,11 @@ Needs a Voxelyn checkout (`voxelynDir` in `gradle.properties`) and JDK 25.
     gradlew build          # build/libs/voxelyn-entity-textures-<version>.jar
     gradlew runClient      # the game with this mod
 
+The build runs unit tests for the limits on what a resource pack can ask for, as a server can send one. A properties
+file that lists more than 10,000 textures or weights in one rule, or 50,000 in all, is ignored with a warning, and so is
+one with a pattern (`regex:`, `pattern:`) that is too complex. A pattern that turns out to need too much work for a
+name stops matching until the pack is loaded again.
+
 `testpack/make_pack.py` writes a small resource pack with original, generated textures: zombies are purple with
 glowing markings when named `Glow`, sand-striped when they spawned in a desert, and otherwise normal, blue or red;
 creepers get a glowing pattern. `testpack/world-check.txt` is a script for Voxelyn's dev client that sets that scene

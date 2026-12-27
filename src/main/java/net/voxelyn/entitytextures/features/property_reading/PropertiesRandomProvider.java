@@ -26,6 +26,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 public class PropertiesRandomProvider implements ETFApi.ETFVariantSuffixProvider {
 
+    private static final int MAX_LISTED_IN_FILE = 50_000;
+
     protected final List<RandomPropertyRule> propertyRules;
 
     protected final ETFLruCache.UUIDBoolean entityCanUpdate = new ETFLruCache.UUIDBoolean();
@@ -97,11 +99,19 @@ public class PropertiesRandomProvider implements ETFApi.ETFVariantSuffixProvider
         validateRuleNumbers(propertiesFilePath, numbersList);
 
         List<RandomPropertyRule> allRulesOfProperty = new ArrayList<>();
+        int listed = 0;
         for (Integer ruleNumber :
                 numbersList) {
             // loops through each known number in properties
             // all rule.1 ect should be processed here
             Integer[] suffixesOfRule = getSuffixes(properties, ruleNumber, suffixToTest);
+            Integer[] weightsOfRule = getWeights(properties, ruleNumber);
+
+            // many rules with a long list each must not add up either
+            listed += (suffixesOfRule == null ? 0 : suffixesOfRule.length) + (weightsOfRule == null ? 0 : weightsOfRule.length);
+            if (listed > MAX_LISTED_IN_FILE) {
+                throw new ETFException("Too many textures and weights in " + propertiesFilePath);
+            }
 
             // list easier to build
             if (suffixesOfRule != null && suffixesOfRule.length != 0) {
@@ -109,7 +119,7 @@ public class PropertiesRandomProvider implements ETFApi.ETFVariantSuffixProvider
                         propertiesFilePath.toString(),
                         ruleNumber,
                         suffixesOfRule,
-                        getWeights(properties, ruleNumber),
+                        weightsOfRule,
                         getSeedOffset(properties, ruleNumber),
                         properties.getProperty("seedSource." + ruleNumber),
                         RandomProperties.getAllRegisteredRandomPropertiesOfIndex(properties, ruleNumber)
@@ -178,7 +188,7 @@ public class PropertiesRandomProvider implements ETFApi.ETFVariantSuffixProvider
 
     @Nullable
     private static Integer[] getSuffixes(Properties props, int num, String... suffixToTest) throws ETFException {
-        var suffixes = SimpleIntegerArrayProperty.getGenericIntegerSplitWithRanges(props, num, suffixToTest);
+        var suffixes = SimpleIntegerArrayProperty.getGenericIntegerList(props, num, suffixToTest);
         // throw if it contains 0 or negatives
         if (suffixes != null) {
             for (Integer suffix : suffixes) {
@@ -192,7 +202,7 @@ public class PropertiesRandomProvider implements ETFApi.ETFVariantSuffixProvider
 
     @Nullable
     private static Integer[] getWeights(Properties props, int num) {
-        return SimpleIntegerArrayProperty.getGenericIntegerSplitWithRanges(props, num, "weights");
+        return SimpleIntegerArrayProperty.getGenericIntegerList(props, num, "weights");
     }
 
     @SuppressWarnings("unused")

@@ -13,42 +13,70 @@ import java.util.regex.Pattern;
 
 
 /**
- * A simpler implementation of {@link NumberRangeFromStringArrayProperty} utilizing an Integer set containing all valid
- * integers for property.<p>
- * I.E. a property of  "1-4 8-10" would have an internal set here of {1,2,3,4,8,9,10}
- * instead of parsing the ranges each time
+ * A simpler implementation of {@link NumberRangeFromStringArrayProperty} holding the already parsed integer ranges
+ * of the property, instead of parsing the ranges each time
  * <p>
  * also holding some static methods used by {@link PropertiesRandomProvider}
  */
 public abstract class SimpleIntegerArrayProperty extends RandomProperty {
 
 
-    private final Set<Integer> ARRAY;
+    /** The most numbers {@link #getGenericIntegerList} writes out from one property. */
+    public static final int MAX_LISTED = 10_000;
 
-    protected SimpleIntegerArrayProperty(Integer[] array) throws RandomPropertyException {
+    private final IntRange[] ARRAY;
+
+    protected SimpleIntegerArrayProperty(IntRange[] array) throws RandomPropertyException {
         if (array == null || array.length == 0)
             throw new RandomPropertyException(getPropertyId() + " property was broken");
-        ARRAY = new HashSet<>(List.of(array));
+        ARRAY = array;
+    }
+
+    /**
+     * Every number of the property written out, for lists of textures and weights. Throws when there are too many:
+     * a range of a few characters can stand for billions.
+     */
+    @Nullable
+    public static Integer[] getGenericIntegerList(Properties props, int num, String... propertyNames) {
+        IntRange[] ranges = getGenericIntegerSplitWithRanges(props, num, propertyNames);
+        if (ranges == null) return null;
+
+        long size = 0;
+        for (IntRange range : ranges) {
+            size += (long) range.getHigher() - range.getLower() + 1;
+        }
+        if (size > MAX_LISTED) {
+            throw new ETFException("Too many numbers (" + size + ") in " + propertyNames[0] + "." + num);
+        }
+
+        List<Integer> integers = new ArrayList<>();
+        for (IntRange range : ranges) {
+            for (long i = range.getLower(); i <= range.getHigher(); i++) {
+                integers.add((int) i);
+            }
+        }
+        return integers.toArray(new Integer[0]);
     }
 
     @Nullable
-    public static Integer[] getGenericIntegerSplitWithRanges(Properties props, int num, String... propertyNames) {
+    public static IntRange[] getGenericIntegerSplitWithRanges(Properties props, int num, String... propertyNames) {
         if (propertyNames.length == 0)
             throw new IllegalArgumentException("propertyNames is empty in IntegerArrayProperty");
         for (String propertyName :
                 propertyNames) {
             if (propertyName != null && !propertyName.isBlank() && props.containsKey(propertyName + "." + num)) {
                 String dataFromProps = props.getProperty(propertyName + "." + num).strip().replaceAll("[)(]", "");
-                ArrayList<Integer> integers = new ArrayList<>();
+                ArrayList<IntRange> integers = new ArrayList<>();
                 for (String data : dataFromProps.split("\\s+")) {
                     // check if range
                     data = data.strip();
                     if (!data.replaceAll("\\D", "").isEmpty()) {
                         try {
                             if (data.contains("-")) {
-                                integers.addAll(Arrays.asList(getIntRange(data).getAllWithinRangeAsList()));
+                                integers.add(getIntRange(data));
                             } else {
-                                integers.add(Integer.parseInt(data.replaceAll("\\D", "")));
+                                int single = Integer.parseInt(data.replaceAll("\\D", ""));
+                                integers.add(new IntRange(single, single));
                             }
                         } catch (NumberFormatException e) {
                             ETFUtils2.logWarn("properties files number error in " + propertyName + " category");
@@ -56,7 +84,7 @@ public abstract class SimpleIntegerArrayProperty extends RandomProperty {
                         }
                     }
                 }
-                return integers.toArray(new Integer[0]);
+                return integers.toArray(new IntRange[0]);
             }
         }
         return null;
@@ -87,14 +115,17 @@ public abstract class SimpleIntegerArrayProperty extends RandomProperty {
     @Override
     public boolean testEntityInternal(ETFEntityRenderState entity) {
         int entityInteger = getValueFromEntity(entity);
-        return ARRAY.contains(entityInteger);
+        for (IntRange range : ARRAY) {
+            if (range.isWithinRange(entityInteger)) return true;
+        }
+        return false;
     }
 
     protected abstract int getValueFromEntity(ETFEntityRenderState entity);
 
     @Override
     protected String getPrintableRuleInfo() {
-        return String.valueOf(ARRAY);
+        return Arrays.toString(ARRAY);
     }
 
     public static class IntRange {
@@ -115,16 +146,9 @@ public abstract class SimpleIntegerArrayProperty extends RandomProperty {
             return value >= getLower() && value <= getHigher();
         }
 
-        public Integer[] getAllWithinRangeAsList() {
-            if (lower == higher) {
-                return new Integer[]{lower};
-            }
-
-            List<Integer> builder = new ArrayList<>();
-            for (int i = lower; i <= higher; i++) {
-                builder.add(i);
-            }
-            return builder.toArray(new Integer[0]);
+        @Override
+        public String toString() {
+            return lower == higher ? String.valueOf(lower) : lower + "-" + higher;
         }
 
         public int getLower() {

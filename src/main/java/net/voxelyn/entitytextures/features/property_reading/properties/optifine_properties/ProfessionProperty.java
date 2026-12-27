@@ -5,8 +5,6 @@ import net.voxelyn.entitytextures.features.property_reading.properties.generic_p
 import net.voxelyn.entitytextures.features.property_reading.properties.generic_properties.StringArrayOrRegexProperty;
 import net.voxelyn.entitytextures.features.state.ETFEntityRenderState;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Properties;
 
 import net.minecraft.world.entity.npc.villager.VillagerDataHolder;
@@ -50,19 +48,9 @@ public class ProfessionProperty extends StringArrayOrRegexProperty {
                         if (entityProfession.contains(data[0]) || data[0].contains(entityProfession)) {
                             //has profession now check level
                             String[] levels = data[1].split(",");
-                            ArrayList<Integer> levelData = new ArrayList<>();
                             for (String lvls :
                                     levels) {
-                                if (lvls.contains("-")) {
-                                    levelData.addAll(Arrays.asList(SimpleIntegerArrayProperty.getIntRange(lvls).getAllWithinRangeAsList()));
-                                } else {
-                                    levelData.add(Integer.parseInt(lvls.replaceAll("\\D", "")));
-                                }
-                            }
-                            //now check levels
-                            for (Integer i :
-                                    levelData) {
-                                if (i == entityProfessionLevel) {
+                                if (SimpleIntegerArrayProperty.getIntRange(lvls).isWithinRange(entityProfessionLevel)) {
                                     check = true;
                                     break;
                                 }

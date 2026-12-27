@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import net.voxelyn.entitytextures.features.property_reading.properties.RandomProperty;
 import net.voxelyn.entitytextures.features.state.ETFEntityRenderState;
 import net.voxelyn.entitytextures.utils.ETFUtils2;
+import net.voxelyn.entitytextures.utils.PackPattern;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -69,8 +70,8 @@ public abstract class StringArrayOrRegexProperty extends RandomProperty {
             String finalStringToMatch = stringToMatch.replaceFirst("iregex:|regex:", "");
 
             // precompile the regex pattern so we don't have to every time
-            var regex = Pattern.compile(ignoreCase ? "(?i)" + finalStringToMatch : finalStringToMatch);
-            return (string) -> invert != regex.matcher(string).matches();
+            var regex = PackPattern.of(ignoreCase ? "(?i)" + finalStringToMatch : finalStringToMatch);
+            return (string) -> regex.test(string, invert);
         }else if (stringToMatch.startsWith("pattern:") || stringToMatch.startsWith("ipattern:")) {
             boolean ignoreCase = stringToMatch.startsWith("i");
             //todo faster way to do this
@@ -78,8 +79,8 @@ public abstract class StringArrayOrRegexProperty extends RandomProperty {
             String finalStringToMatch = "\\Q" + stringToMatch + "\\E";
 
             // precompile the regex pattern so we don't have to every time
-            var regex = Pattern.compile(ignoreCase ? "(?i)" + finalStringToMatch : finalStringToMatch);
-            return (string) -> invert != regex.matcher(string).matches();
+            var regex = PackPattern.of(ignoreCase ? "(?i)" + finalStringToMatch : finalStringToMatch);
+            return (string) -> regex.test(string, invert);
         } else {// direct comparison
             String[] splitMatches = stringToMatch.split("\\s+");
             boolean hasQuotes = stringToMatch.contains("\"");
