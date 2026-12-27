@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "entity_textures",
+  "version": "${version}",
+  "name": "Voxelyn Entity Textures",
+  "description": "Resource pack features for mobs and block entities in the OptiFine format: random and conditional textures (by biome, name, height, health and more), emissive textures and blinking. A Voxelyn fork of Entity Texture Features by Traben.",
+  "authors": ["Voxelyn", "Traben (Entity Texture Features, the original mod)"],
+  "license": "LGPL-3.0-only",
+  "side": "client",
+  "entrypoints": {
+    "main": "net.voxelyn.entitytextures.EntityTextures",
+    "client": "net.voxelyn.entitytextures.EntityTexturesClient"
+  },
+  "depends": { "voxelyn": ">=0.1.0", "minecraft": "26.4.1" }
+}

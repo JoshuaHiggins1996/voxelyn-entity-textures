@@ -1,0 +1,36 @@
+# Voxelyn dev client script (gradlew :loader:runClient -PworldCheck=<this file> -PextraMods=<mod jar>), with the test
+# pack enabled. Block entities drawn from an atlas, and layers: a chest and a shulker box outside the desert patch
+# (vanilla) and inside it (retextured; the chest glows), then a spider named Glow (blue, green eyes) beside a plain one.
+world etf-check flat
+sleep 4
+cmd gamerule spawn_mobs false
+cmd gamerule advance_time false
+cmd time set midnight
+cmd weather clear
+cmd fillbiome 5 -64 -4 20 -40 16 minecraft:desert
+cmd kill @e[type=!player]
+cmd setblock 0 -60 3 chest[facing=north]
+cmd setblock 2 -60 3 shulker_box
+cmd setblock 8 -60 3 chest[facing=north]
+cmd setblock 10 -60 3 shulker_box
+cmd summon spider -5 -60 4 {NoAI:1b,PersistenceRequired:1b,CustomName:"Glow",Rotation:[180f,0f]}
+cmd summon spider -9 -60 4 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie -1 -60 6 {NoAI:1b,PersistenceRequired:1b,CustomName:"Glow",Rotation:[180f,0f],equipment:{head:{id:"minecraft:iron_helmet"},chest:{id:"minecraft:iron_chestplate"}}}
+cmd tp Dev 5.5 -60 -2 0 12
+cmd effect give Dev night_vision infinite 0 true
+sleep 3
+shot etf-blocks
+cmd effect clear Dev
+sleep 3
+shot etf-blocks-dark
+cmd tp Dev 9.5 -60 0.5 0 20
+cmd effect give Dev night_vision infinite 0 true
+sleep 2
+shot etf-chest-close
+cmd tp Dev -7 -60 0 0 8
+sleep 2
+shot etf-spider-eyes
+cmd effect clear Dev
+sleep 3
+shot etf-spider-eyes-dark
+quit

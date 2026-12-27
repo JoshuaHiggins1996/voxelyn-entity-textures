@@ -1,0 +1,33 @@
+# Voxelyn dev client script (gradlew :loader:runClient -PworldCheck=<this file> -PextraMods=<mod jar>), with the test
+# pack enabled. One row of zombies: "Glow" (name rule, purple, emissive), five unnamed (rule 3: normal, blue or red by
+# id), two spawned in a desert patch (biome rule, sand stripes), and a creeper (emissive on a vanilla texture).
+world etf-check flat
+sleep 4
+cmd gamerule spawn_mobs false
+cmd gamerule advance_time false
+cmd difficulty normal
+cmd time set midnight
+cmd weather clear
+cmd fillbiome 5 -64 -4 20 -40 16 minecraft:desert
+cmd tp Dev 2 -60 -8 0 5
+sleep 2
+cmd kill @e[type=!player]
+cmd summon zombie -6 -60 5 {NoAI:1b,PersistenceRequired:1b,CustomName:"Glow",Rotation:[180f,0f]}
+cmd summon zombie -4 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie -2 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie 0 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie 2 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie 4 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie 8 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon zombie 10 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon creeper -8 -60 5 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd effect give Dev night_vision infinite 0 true
+sleep 3
+shot etf-variants
+cmd effect clear Dev
+sleep 3
+shot etf-emissive-dark
+cmd tp Dev -7 -60 1 0 5
+sleep 2
+shot etf-emissive-close
+quit

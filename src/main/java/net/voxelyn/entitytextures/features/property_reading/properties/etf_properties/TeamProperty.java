@@ -1,0 +1,47 @@
+package net.voxelyn.entitytextures.features.property_reading.properties.etf_properties;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import net.voxelyn.entitytextures.features.property_reading.properties.RandomProperty;
+import net.voxelyn.entitytextures.features.property_reading.properties.generic_properties.StringArrayOrRegexProperty;
+import net.voxelyn.entitytextures.features.state.ETFEntityRenderState;
+
+import java.util.Properties;
+
+public class TeamProperty extends StringArrayOrRegexProperty {
+
+
+    protected TeamProperty(Properties properties, int propertyNum) throws RandomProperty.RandomPropertyException {
+        super(RandomProperty.readPropertiesOrThrow(properties, propertyNum, "teams", "team"));
+    }
+
+    public static TeamProperty getPropertyOrNull(Properties properties, int propertyNum) {
+        try {
+            return new TeamProperty(properties, propertyNum);
+        } catch (RandomProperty.RandomPropertyException e) {
+            return null;
+        }
+    }
+
+
+    @Override
+    public @Nullable String getValueFromEntity(ETFEntityRenderState etfEntity) {
+        if (etfEntity.scoreboardTeam() != null) {
+            return etfEntity.scoreboardTeam().getName();
+        }
+        return null;
+    }
+
+
+    @Override
+    public @NonNull String[] getPropertyIds() {
+        return new String[]{"teams", "team"};
+    }
+
+    @Override
+    protected boolean shouldForceLowerCaseCheck() {
+        return false;
+    }
+
+
+}
