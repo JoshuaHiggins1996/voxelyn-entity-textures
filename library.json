@@ -1,0 +1,26 @@
+{
+  "slug": "entity-textures",
+  "modId": "entity_textures",
+  "name": "Voxelyn Entity Textures",
+  "side": "client",
+  "categories": [
+    "visuals",
+    "mobs"
+  ],
+  "licence": {
+    "id": "LGPL-3.0-only"
+  },
+  "summary": "Resource pack features for mobs and block entities in the OptiFine format: random and conditional textures, emissive textures and blinking.",
+  "description": "Resource pack features for mobs and block entities in the OptiFine format: random and conditional textures (by biome, name, height, health and more), emissive textures and blinking.\n\nIt does nothing by itself: it makes resource packs written for these features work. Only needed on your own PC.\n\nThis is a fork of Entity Texture Features for the Voxelyn mod loader. It is a separate mod, not made or supported by Traben.",
+  "credits": [
+    {
+      "name": "Entity Texture Features",
+      "author": "Traben",
+      "url": "https://github.com/Traben-0/Entity_Texture_Features",
+      "licence": "LGPL-3.0-only",
+      "note": "Ported to the Voxelyn mod loader; some features are left out."
+    }
+  ],
+  "sourceUrl": "https://github.com/JoshuaHiggins1996/voxelyn-entity-textures",
+  "issuesUrl": "https://github.com/JoshuaHiggins1996/voxelyn-entity-textures/issues"
+}
